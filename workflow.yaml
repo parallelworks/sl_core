@@ -69,17 +69,14 @@ jobs:
           git clone ${{ inputs.repositories.ml_arch_repo }}
           echo Adding/Checking out archive branch...
           cd $(basename ${{ inputs.repositories.ml_arch_repo }} )
-          git branch ${{ inputs.repositories.ml_arch_branch }}
-          git checkout ${{ inputs.repositories.ml_arch_branch }}
-          # If the branch does not already exist, the following
-          # will result in an error but the workflow continues.
-          # The check is included here since under most 
-          # circumstances it is expected that the branch will already
-          # exist when pushing to GitHub and the branch will NOT
-          # already exist when not pushing to GitHub (a manual test run).
-          if [[ "${{ inputs.repositories.push_to_gh }}" == "true" ]]; then
-            echo Set upstream branch in case it exists already...
-            git branch --set-upstream-to=origin/${{ inputs.repositories.ml_arch_branch }} ${{ inputs.repositories.ml_arch_branch }}
+          echo Run git fetch
+          git fetch origin ${{inputs.repositories.ml_arch_branch }} 2>/dev/null || true
+          if git ls-remote --exit-code --heads origin ${{ inputs.repositories.ml_arch_branch }} >/dev/null 2>&1; then
+            # exists remotely: check it out tracking origin, fast-forward to latest
+            git checkout -B "${{ inputs.repositories.ml_arch_branch }}" --track "origin/${{ inputs.repositories.ml_arch_branch }}"
+          else
+            # doesn't exist: create it fresh from current main
+            git checkout -b "${{ inputs.repositories.ml_arch_branch }}" main
           fi
           git pull
           cd ${{ inputs.resources.top_work_dir }}
