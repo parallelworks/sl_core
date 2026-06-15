@@ -208,7 +208,11 @@ jobs:
       - name: Sync logs
         run: |
           echo "======> Stage workflow logs to repo for committing"
-          rsync -av ./logs ${{ inputs.resources.top_work_dir }}/$(basename ${{ inputs.repositories.ml_arch_repo }})/output_data/
+          echo "Skipped b/c ./logs can contain API keys or PAT"
+          echo "Also, ./logs now only contains cluster-side"
+          echo "execution scripts from this YAML but not the"
+          echo "streaming stdout/stderr from those scripts."
+          #rsync -av ./logs ${{ inputs.resources.top_work_dir }}/$(basename ${{ inputs.repositories.ml_arch_repo }})/output_data/
       - name: Push branch to archive repository
         if: ${{ inputs.repositories.push_to_gh }}
         env:
